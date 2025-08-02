@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberApp - Dashboard Barbero</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .sidebar {
+            background: white;
+            min-height: calc(100vh - 76px);
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 0 15px 15px 0;
+        }
+
+        .sidebar .nav-link {
+            color: #495057;
+            padding: 15px 20px;
+            margin: 5px 10px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover {
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-card .icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .stats-card.clients .icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stats-card.barberos .icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .stats-card.appointments .icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .stats-card.revenue .icon {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .stats-card h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #2c3e50;
+        }
+
+        .stats-card p {
+            color: #6c757d;
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .welcome-card h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quick-actions {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+
+        .quick-actions h4 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .action-btn {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #495057;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .action-btn:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            color: #667eea;
+            transform: translateY(-3px);
+            text-decoration: none;
+        }
+
+        .action-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .action-btn h6 {
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                width: 250px;
+                z-index: 1000;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .welcome-card {
+                padding: 25px;
+                text-align: center;
+            }
+
+            .stats-card {
+                padding: 20px;
+                text-align: center;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <button class="btn btn-outline-light me-3 d-lg-none" id="sidebarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-cut me-2"></i>BarberApp
+        </a>
+
+        <div class="ms-auto d-flex align-items-center">
+            <span class="text-light me-3" th:text="'Hola, ' + ${usuario.nombreCompleto}"></span>
+            <div class="user-avatar" th:text="${usuario.nombreCompleto.substring(0,1).toUpperCase()}"></div>
+            <div class="dropdown ms-2">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/dashboard/perfil}">
+                        <i class="fas fa-user me-2"></i>Mi Perfil
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" th:href="@{/auth/logout}">
+                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-2 p-0">
+            <nav class="sidebar" id="sidebar">
+                <div class="p-3">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#citas">
+                                <i class="fas fa-calendar-alt me-2"></i>Citas
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#clientes">
+                                <i class="fas fa-users me-2"></i>Clientes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#servicios">
+                                <i class="fas fa-cut me-2"></i>Servicios
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#reportes">
+                                <i class="fas fa-chart-bar me-2"></i>Reportes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#configuracion">
+                                <i class="fas fa-cog me-2"></i>Configuración
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-10">
+            <div class="main-content">
+                <!-- Mensajes de alerta -->
+                <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span th:text="${mensaje}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- Welcome Card -->
+                <div class="welcome-card">
+                    <h2 th:text="'¡Bienvenido, ' + ${usuario.nombreCompleto} + '!'"></h2>
+                    <p>Gestiona tu barbería de manera eficiente desde tu dashboard</p>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card clients">
+                            <div class="icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 th:text="${totalClientes}">0</h3>
+                            <p>Clientes Registrados</p>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card barberos">
+                            <div class="icon">
+                                <i class="fas fa-cut"></i>
+                            </div>
+                            <h3 th:text="${totalBarberos}">0</h3>
+                            <p>Barberos Activos</p>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card appointments">
+                            <div class="icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h3>24</h3>
+                            <p>Citas Hoy</p>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-4">
+                        <div class="stats-card revenue">
+                            <div class="icon">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                            <h3>$1,240</h3>
+                            <p>Ingresos del Mes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Quick Actions -->
+                    <div class="col-lg-4">
+                        <div class="quick-actions">
+                            <h4><i class="fas fa-bolt me-2"></i>Acciones Rápidas</h4>
+
+                            <a href="#nueva-cita" class="action-btn">
+                                <i class="fas fa-plus-circle"></i>
+                                <h6>Nueva Cita</h6>
+                            </a>
+
+                            <a href="#ver-citas" class="action-btn">
+                                <i class="fas fa-calendar-alt"></i>
+                                <h6>Ver Citas del Día</h6>
+                            </a>
+
+                            <a href="#clientes" class="action-btn">
+                                <i class="fas fa-user-plus"></i>
+                                <h6>Registrar Cliente</h6>
+                            </a>
+
+                            <a href="#servicios" class="action-btn">
+                                <i class="fas fa-scissors"></i>
+                                <h6>Gestionar Servicios</h6>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="col-lg-8">
+                        <div class="quick-actions">
+                            <h4><i class="fas fa-clock me-2"></i>Actividad Reciente</h4>
+
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">JD</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Juan Pérez reservó una cita</h6>
+                                            <small class="text-muted">Corte de cabello - Hoy 10:30 AM</small>
+                                        </div>
+                                        <span class="badge bg-success">Confirmada</span>
+                                    </div>
+                                </div>
+
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">MG</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">María García completó su cita</h6>
+                                            <small class="text-muted">Corte y barba - Ayer 3:15 PM</small>
+                                        </div>
+                                        <span class="badge bg-info">Completada</span>
+                                    </div>
+                                </div>
+
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">CR</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Carlos Rodríguez canceló su cita</h6>
+                                            <small class="text-muted">Afeitado - Ayer 11:00 AM</small>
+                                        </div>
+                                        <span class="badge bg-warning">Cancelada</span>
+                                    </div>
+                                </div>
+
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-avatar me-3">LM</div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">Luis Martínez se registró como cliente</h6>
+                                            <small class="text-muted">Nuevo cliente - Hace 2 días</small>
+                                        </div>
+                                        <span class="badge bg-primary">Nuevo</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-3">
+                                <a href="#actividad" class="btn btn-outline-primary">Ver Toda la Actividad</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Toggle sidebar en móvil
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('show');
+    });
+
+    // Cerrar sidebar al hacer clic fuera de él en móvil
+    document.addEventListener('click', function(e) {
+        const sidebar = document.getElementById('sidebar');
+        const toggle = document.getElementById('sidebarToggle');
+
+        if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+            sidebar.classList.remove('show');
+        }
+    });
+
+    // Animación de números contador
+    function animateCounter(element, target) {
+        let current = 0;
+        const increment = target / 50;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            element.textContent = Math.floor(current);
+        }, 30);
+    }
+
+    // Inicializar contadores cuando la página carga
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stats-card h3');
+        counters.forEach(counter => {
+            const target = parseInt(counter.textContent);
+            if (!isNaN(target)) {
+                counter.textContent = '0';
+                animateCounter(counter, target);
+            }
+        });
+    });
+
+    // Efecto hover para las tarjetas de estadísticas
+    document.querySelectorAll('.stats-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+</script>
+</body>
+</html>

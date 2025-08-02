@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BarberApp - Mi Dashboard</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .main-content {
+            padding: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .welcome-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .welcome-card h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-card p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            height: 100%;
+            text-align: center;
+        }
+
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .service-card .icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 20px;
+            color: white;
+        }
+
+        .service-card.corte .icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .service-card.barba .icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .service-card.combo .icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .service-card.afeitado .icon {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .service-card h4 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .service-card p {
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .service-card .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .btn-book {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 15px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+        }
+
+        .btn-book:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .appointments-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+
+        .appointments-card h4 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .appointment-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s ease;
+        }
+
+        .appointment-item:hover {
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateX(5px);
+        }
+
+        .appointment-date {
+            font-weight: 700;
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        .appointment-service {
+            color: #2c3e50;
+            font-weight: 600;
+            margin: 5px 0;
+        }
+
+        .appointment-barbero {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .quick-stats {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .stat-item {
+            padding: 15px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px 15px;
+            }
+
+            .welcome-card {
+                padding: 25px;
+                text-align: center;
+            }
+
+            .service-card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .appointments-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-cut me-2"></i>BarberApp
+        </a>
+
+        <div class="ms-auto d-flex align-items-center">
+            <span class="text-light me-3" th:text="'Hola, ' + ${usuario.nombreCompleto}"></span>
+            <div class="user-avatar" th:text="${usuario.nombreCompleto.substring(0,1).toUpperCase()}"></div>
+            <div class="dropdown ms-2">
+                <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" th:href="@{/dashboard/perfil}">
+                        <i class="fas fa-user me-2"></i>Mi Perfil
+                    </a></li>
+                    <li><a class="dropdown-item" href="#mis-citas">
+                        <i class="fas fa-calendar me-2"></i>Mis Citas
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" th:href="@{/auth/logout}">
+                        <i class="fas fa-sign-out-alt me-2"></i>Cerrar Sesión
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="main-content">
+    <!-- Mensajes de alerta -->
+    <div th:if="${mensaje}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${mensaje}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Welcome Card -->
+    <div class="welcome-card">
+        <h2 th:text="'¡Bienvenido, ' + ${usuario.nombreCompleto} + '!'"></h2>
+        <p>Reserva tu próxima cita y mantén tu estilo impecable</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Citas Completadas</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number" th:text="${totalBarberos}">0</div>
+                    <div class="stat-label">Barberos Disponibles</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-item">
+                    <div class="stat-number">2</div>
+                    <div class="stat-label">Próximas Citas</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <h3 class="mb-4 text-center"><i class="fas fa-scissors me-2"></i>Nuestros Servicios</h3>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="service-card corte">
+                <div class="icon">
+                    <i class="fas fa-cut"></i>
+                </div>
+                <h4>Corte de Cabello</h4>
+                <p>Corte profesional adaptado a tu estilo personal</p>
+                <div class="price">$15.00</div>
+                <a href="#reservar" class="btn-book">Reservar Cita</a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="service-card barba">
+                <div class="icon">
+                    <i class="fas fa-male"></i>
+                </div>
+                <h4>Arreglo de Barba</h4>
+                <p>Diseño y cuidado profesional de tu barba</p>
+                <div class="price">$10.00</div>
+                <a href="#reservar" class="btn-book">Reservar Cita</a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="service-card combo">
+                <div class="icon">
+                    <i class="fas fa-star"></i>
+                </div>
+                <h4>Corte + Barba</h4>
+                <p>Servicio completo para un look perfecto</p>
+                <div class="price">$20.00</div>
+                <a href="#reservar" class="btn-book">Reservar Cita</a>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-4">
+            <div class="service-card afeitado">
+                <div class="icon">
+                    <i class="fas fa-spa"></i>
+                </div>
+                <h4>Afeitado Clásico</h4>
+                <p>Afeitado tradicional con navaja y toalla caliente</p>
+                <div class="price">$12.00</div>
+                <a href="#reservar" class="btn-book">Reservar Cita</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Próximas Citas -->
+        <div class="col-lg-8">
+            <div class="appointments-card">
+                <h4><i class="fas fa-calendar-alt me-2"></i>Mis Próximas Citas</h4>
+
+                <div class="appointment-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="appointment-date">Viernes, 2 de Agosto - 10:30 AM</div>
+                            <div class="appointment-service">Corte de Cabello + Barba</div>
+                            <div class="appointment-barbero">Con: Carlos Martínez</div>
+                        </div>
+                        <div>
+                            <span class="badge bg-success">Confirmada</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="appointment-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="appointment-date">Lunes, 5 de Agosto - 3:00 PM</div>
+                            <div class="appointment-service">Afeitado Clásico</div>
+                            <div class="appointment-barbero">Con: José García</div>
+                        </div>
+                        <div>
+                            <span class="badge bg-warning">Pendiente</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="#todas-citas" class="btn btn-outline-primary">Ver Todas Mis Citas</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="col-lg-4">
+            <div class="appointments-card">
+                <h4><i class="fas fa-bolt me-2"></i>Acciones Rápidas</h4>
+
+                <div class="d-grid gap-3">
+                    <a href="#nueva-cita" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Nueva Cita
+                    </a>
+
+                    <a href="#mis-citas" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar me-2"></i>Ver Mis Citas
+                    </a>
+
+                    <a href="#barberos" class="btn btn-outline-secondary">
+                        <i class="fas fa-users me-2"></i>Ver Barberos
+                    </a>
+
+                    <a href="#historial" class="btn btn-outline-info">
+                        <i class="fas fa-history me-2"></i>Mi Historial
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Animación de números contador
+    function animateCounter(element, target) {
+        let current = 0;
+        const increment = target / 30;
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                current = target;
+                clearInterval(timer);
+            }
+            element.textContent = Math.floor(current);
+        }, 50);
+    }
+
+    // Inicializar contadores cuando la página carga
+    document.addEventListener('DOMContentLoaded', function() {
+        const counters = document.querySelectorAll('.stat-number');
+        counters.forEach(counter => {
+            const target = parseInt(counter.textContent);
+            if (!isNaN(target)) {
+                counter.textContent = '0';
+                setTimeout(() => {
+                    animateCounter(counter, target);
+                }, 500);
+            }
+        });
+    });
+
+    // Efectos hover para las tarjetas de servicios
+    document.querySelectorAll('.service-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-15px) scale(1.02)';
+        });
+
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Efecto de clic en botones de reservar
+    document.querySelectorAll('.btn-book').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Efecto visual
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+
+            // Aquí podrías agregar la lógica para abrir el modal de reserva
+            alert('Función de reserva en desarrollo');
+        });
+    });
+
+    // Animación suave para las citas
+    document.querySelectorAll('.appointment-item').forEach(item => {
+        item.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(10px)';
+            this.style.background = 'rgba(102, 126, 234, 0.08)';
+        });
+
+        item.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+            this.style.background = '#f8f9fa';
+        });
+    });
+</script>
+</body>
+</html>
